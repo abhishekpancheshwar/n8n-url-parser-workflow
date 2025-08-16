@@ -1,0 +1,178 @@
+{
+  "name": "URL Parser",
+  "nodes": [
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.tinyurl.com/create",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpBearerAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "accept",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "url",
+              "value": "={{ $json.body.url }}"
+            },
+            {
+              "name": "domain",
+              "value": "tinyurl.com"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        112,
+        48
+      ],
+      "id": "b2015f6a-edb2-4e6e-98d6-1d3b8a5e523c",
+      "name": "tiny url api",
+      "credentials": {
+        "httpBearerAuth": {
+          "id": "DVxkxFJPyLTMydGG",
+          "name": "Bearer Auth account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "7f1d977b-d543-440c-b19f-3bafd4048901",
+              "name": "tiny url",
+              "value": "={{ $json.data.tiny_url }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        320,
+        48
+      ],
+      "id": "0fc3dae7-958c-4645-bcb6-3fb53355c235",
+      "name": "filtering data"
+    },
+    {
+      "parameters": {
+        "options": {
+          "responseCode": 200,
+          "responseKey": "={{ $json['tiny url'] }}"
+        }
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "position": [
+        736,
+        48
+      ],
+      "id": "a9688b1f-aac5-4548-8830-c79f69450b34",
+      "name": "Respond to Webhook",
+      "alwaysOutputData": false,
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Loop over input items and add a new field called 'myNewField' to the JSON of each one\nfor (const item of $input.all()) {\n  item.json.myNewField = 1;\n}\n\nreturn $input.all();"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        528,
+        48
+      ],
+      "id": "f3931d82-70ac-4cfd-a263-671d0e956527",
+      "name": "customizing the output"
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "4c6edb86-0716-4245-828f-8cea0bf02aa4",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        -112,
+        64
+      ],
+      "id": "a5aa6986-0b88-4507-b550-81dc243a1dc8",
+      "name": "Webhook",
+      "webhookId": "4c6edb86-0716-4245-828f-8cea0bf02aa4"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "tiny url api": {
+      "main": [
+        [
+          {
+            "node": "filtering data",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "filtering data": {
+      "main": [
+        [
+          {
+            "node": "customizing the output",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "customizing the output": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "tiny url api",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "e6249104-fb04-48bf-9bd7-2b524800855f",
+  "meta": {
+    "instanceId": "1ddabfbd29dadf22d00b0b5dab8034c2229d167ef7a5e92dedc363463195e0bb"
+  },
+  "id": "0dJtEdN3sHQxLUlW",
+  "tags": []
+}
